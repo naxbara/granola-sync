@@ -109,7 +109,7 @@ siguiente — también en el nombre del archivo.
   Granola y 2 transcripciones con marcas ambiguas.
 
 **Plan Segundo Cerebro (producto), Fase 0 y tramo 2 de la Fase 1** (el plan
-vive en el vault: `Planes/Plan-Producto-Segundo-Cerebro-Sep2026.md`):
+vive en el vault: `Archivo/Plan-Producto-Segundo-Cerebro-Sep2026.md`, archivado el 30-nov):
 
 - **Aviso de reuniones viejas editadas en Granola** (`93ef586`): el sync
   diario las lista en `stats.stale` y en el log **sin reescribirlas**, porque
