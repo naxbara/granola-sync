@@ -221,6 +221,21 @@ def test_stderr_on_success_comes_back_as_warnings(vault: Path):
     assert result.warnings == ["sc_vault: skipped unreadable note X.md"]
 
 
+def test_non_ascii_warnings_survive_the_pipe(vault: Path):
+    """A note name with ’ or – must not come back as U+FFFD (2026-12-01).
+
+    On Windows the child encodes its piped stderr with cp1252 unless
+    PYTHONIOENCODING says otherwise; decoded as UTF-8 that turns into U+FFFD.
+    """
+    _write_script(
+        vault,
+        "import sys\nsys.stderr.write('skipped Hodge\\u2019s choir \\u2013 alpha.md\\n')\n",
+    )
+    result = regenerate(_config(vault), wrote_notes=True)
+    assert result.ok
+    assert result.warnings == ["skipped Hodge’s choir – alpha.md"]
+
+
 # --- engine: script | sc_vault | auto -------------------------------------
 
 

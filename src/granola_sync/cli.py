@@ -18,8 +18,29 @@ EXIT_INDICES_FAILED = 3
 INDICES_PENDING = "indices_pending"
 
 
+def tolerate_unencodable_output() -> None:
+    """Make stdout/stderr replace characters the console cannot encode.
+
+    A legacy Windows console is cp1252, and a vault note name can hold any
+    character. With the default strict errors, one unencodable character in a
+    warning raised UnicodeEncodeError from console.print and turned a good sync
+    into exit code 1 (2026-12-01). Worse, rich keeps the failed segments in its
+    buffer, so every later print, the log handler's included, failed again.
+    Replacing them with '?' only costs a character in a message.
+    """
+    for stream in (sys.stdout, sys.stderr):
+        reconfigure = getattr(stream, "reconfigure", None)
+        if reconfigure is None:
+            continue
+        try:
+            reconfigure(errors="replace")
+        except (ValueError, OSError):
+            pass
+
+
 def main() -> None:
     """Entry point for the granola-sync CLI."""
+    tolerate_unencodable_output()
     parser = argparse.ArgumentParser(
         description="Sync Granola meeting notes to Obsidian vault",
         prog="granola-sync",

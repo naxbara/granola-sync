@@ -24,6 +24,7 @@ from __future__ import annotations
 
 import importlib.util
 import logging
+import os
 import subprocess
 import sys
 from dataclasses import dataclass, field
@@ -117,6 +118,12 @@ def _run(config) -> IndicesResult:
 
     logger.info("Regenerating vault indexes: %s", " ".join(cmd))
 
+    # The child writes to a pipe, and on Windows Python encodes pipes with the
+    # ANSI codepage (cp1252) unless told otherwise. We decode as UTF-8, so a
+    # note name with ’ or – came back as U+FFFD and then crashed the console
+    # on 2026-12-01. Ask the child for UTF-8 so both ends agree.
+    env = {**os.environ, "PYTHONIOENCODING": "utf-8"}
+
     try:
         proc = subprocess.run(
             cmd,
@@ -126,6 +133,7 @@ def _run(config) -> IndicesResult:
             errors="replace",
             timeout=config.indices.timeout_seconds,
             cwd=str(config.vault_path),
+            env=env,
             check=False,
         )
     except subprocess.TimeoutExpired:

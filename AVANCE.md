@@ -1,6 +1,6 @@
 # Avance — Granolaupdater
 
-> Última actualización: 2026-11-25
+> Última actualización: 2026-12-01
 
 Sincroniza las notas de reunión de Granola al vault de Obsidian
 (`Reuniones/` + `Transcripciones/`). Repo: `github.com/naxbara/granola-sync`,
@@ -44,6 +44,15 @@ Sigue vigente; la Fase 6 de arriba se come solo una parte.
 ---
 
 ## Ejecutado
+
+### 2026-12-01
+
+- **Un aviso del generador de índices tumbó un sync que había salido bien (código 1).** El sync manual de 3 días desde el `.bat` escribió las dos reuniones del día y regeneró `Indices/`. Después, al imprimir un aviso de `sc_vault`, `console.print` lanzó `UnicodeEncodeError` en la consola cp1252. Lo causaron dos clippings con rutas de 268 caracteres (más que el `MAX_PATH` de 260, con `LongPathsEnabled = 0` en el servidor), que `sc_vault` se salta con `FileNotFoundError`. Sus nombres traían `’` y `–`: el hijo los escribía en cp1252 por el pipe, el padre los leía como UTF-8 y llegaban como U+FFFD, que cp1252 no puede escribir. Rich deja en su buffer lo que no pudo escribir, así que cada `print` posterior volvía a fallar, el del log incluido.
+  - `sync/indices.py`: el subproceso corre con `PYTHONIOENCODING=utf-8`, así que los nombres llegan intactos.
+  - `cli.py`: `tolerate_unencodable_output()` reconfigura stdout/stderr con `errors="replace"` al arrancar. Un carácter que la consola no pueda escribir sale como `?` y ya no cambia el código de salida.
+  - Tests: `test_non_ascii_warnings_survive_the_pipe` (reproduce el U+FFFD sin el arreglo) y `tests/test_cli_output.py`. **205 en verde.**
+  - Los dos clippings se renombraron a nombres cortos (`Clippings/Franzlazaruschimera-lab Community VST3 adaptation of CHIMERA.md` y `Clippings/Mr-NlcePCVR-Mods-Installer-Hub PCVR Mods Installer Hub.md`), sin enlaces entrantes. `sc_vault indices` ya no reporta notas saltadas.
+  - Commit en `main` («Keep non-encodable index warnings from failing the sync»), sin push. No se probó en la ventana real del `.bat`: el test simula una consola cp1252.
 
 ### 2026-11-25
 
