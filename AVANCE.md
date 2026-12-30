@@ -1,6 +1,6 @@
 # Avance — Granolaupdater
 
-> Última actualización: 2026-12-01
+> Última actualización: 2026-12-30
 
 Sincroniza las notas de reunión de Granola al vault de Obsidian
 (`Reuniones/` + `Transcripciones/`). Repo: `github.com/naxbara/granola-sync`,
@@ -44,6 +44,10 @@ Sigue vigente; la Fase 6 de arriba se come solo una parte.
 ---
 
 ## Ejecutado
+
+### 2026-12-30 — `CLAUDE.md` del proyecto
+
+- **`CLAUDE.md` propio**: recibe las reglas que estaban en el del workspace, que ahora lleva solo lo común a todas las sesiones. Una regla nueva de este proyecto se escribe aquí. Sin cambios de código. Commit `27bcadf`, con push.
 
 ### 2026-12-01
 
